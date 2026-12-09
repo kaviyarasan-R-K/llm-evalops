@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: evalops-api
+    runtime: docker
+    plan: free
+    dockerfilePath: Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: EVALOPS_DATABASE_URL
+        sync: false
+      - key: EVALOPS_BOOTSTRAP_ADMIN_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: EVALOPS_INLINE_WORKER
+        value: "true"
+      - key: EVALOPS_METRICS_TOKEN
+        generateValue: true
+
+  - type: web
+    name: evalops-dashboard
+    runtime: docker
+    plan: free
+    dockerfilePath: Dockerfile
+    dockerCommand: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+    healthCheckPath: /_stcore/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: EVALOPS_API_URL
+        sync: false
+      - key: EVALOPS_BOOTSTRAP_ADMIN_KEY
+        sync: false

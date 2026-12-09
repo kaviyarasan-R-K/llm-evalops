@@ -1,0 +1,48 @@
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: evalops
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: evalops
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evalops -d evalops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      EVALOPS_DATABASE_URL: postgresql://evalops:${POSTGRES_PASSWORD}@db:5432/evalops?sslmode=disable
+      EVALOPS_BOOTSTRAP_ADMIN_KEY: ${EVALOPS_BOOTSTRAP_ADMIN_KEY:?set EVALOPS_BOOTSTRAP_ADMIN_KEY in .env}
+      EVALOPS_INLINE_WORKER: "true"
+      EVALOPS_JUDGE_PROVIDER: ${EVALOPS_JUDGE_PROVIDER:-heuristic}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  dashboard:
+    build: .
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      EVALOPS_API_URL: http://api:8000
+    command: ["sh", "-c", "streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true"]
+    ports:
+      - "8501:8501"
+
+volumes:
+  dbdata:

@@ -1,0 +1,41 @@
+[project]
+name = "evalops"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "kaviyarasan-R-K", email = "kavi94779@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "click>=8.1",
+    "numpy>=1.26",
+    "pydantic>=2.5",
+    "pytest>=9.2.0",
+    "requests>=2.31",
+]
+
+[project.scripts]
+evalops = "evalops.cli:main"
+
+[project.optional-dependencies]
+serve = [
+    "fastapi>=0.110",
+    "psycopg[binary,pool]>=3.1",
+    "uvicorn[standard]>=0.29",
+]
+ui = [
+    "requests>=2.31",
+    "streamlit>=1.35",
+]
+gemini = [
+    "google-genai>=1.0",
+]
+dev = [
+    "pytest>=8",
+    "pyyaml>=6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
